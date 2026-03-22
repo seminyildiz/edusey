@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edusey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0e0e0e;--surface:#161616;--s2:#1e1e1e;--border:#272727;--ink:#f0ede8;--muted:#6b6760;--accent:#e84c1e}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px}
+    nav{display:flex;align-items:center;padding:0 2.5rem;height:54px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;background:rgba(14,14,14,0.93);backdrop-filter:blur(10px)}
+    .logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;letter-spacing:-0.03em;color:var(--ink);text-decoration:none}
+    .logo span{color:var(--accent)}
+    .hero{padding:4.5rem 2.5rem 3rem;max-width:640px}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.7rem;font-weight:500;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1.2rem}
+    .pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulseAnim 2s ease-in-out infinite}
+    @keyframes pulseAnim{0%,100%{opacity:1}50%{opacity:.25}}
+    .hero h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.08;letter-spacing:-0.03em}
+    .hero h1 em{font-style:normal;color:var(--accent)}
+    .hero-sub{margin-top:0.9rem;color:var(--muted);font-size:0.92rem;line-height:1.65;max-width:460px}
+    .div{border:none;border-top:1px solid var(--border);margin:0 2.5rem}
+    .section{padding:2.2rem 2.5rem}
+    .sec-head{display:flex;align-items:center;gap:0.7rem;margin-bottom:1.2rem}
+    .sec-label{font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+    .sec-count{font-size:0.65rem;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:0.1rem 0.5rem;border-radius:100px}
+    .ann-list{display:flex;flex-direction:column;gap:0.5rem}
+    .ann-item{display:flex;align-items:flex-start;gap:0.8rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1rem}
+    .ann-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+    .ann-text{font-size:0.85rem;line-height:1.45}
+    .ann-date{font-size:0.7rem;color:var(--muted);margin-top:0.15rem}
+    .link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0.6rem}
+    .link-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.8rem 0.9rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;transition:border-color .15s,background .15s}
+    .link-item:hover{border-color:#3a3a3a;background:#1b1b1b}
+    .link-icon{font-size:1.05rem;flex-shrink:0}
+    .link-name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .link-host{font-size:0.67rem;color:var(--muted)}
+    .course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.7rem}
+    .course-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+    .course-card:hover{border-color:#3a3a3a;background:#1b1b1b}
+    .course-cat{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.45rem}
+    .course-name{font-size:0.88rem;font-weight:500;line-height:1.4}
+    .course-desc{font-size:0.73rem;color:var(--muted);margin-top:0.35rem;line-height:1.5}
+    .course-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.75rem}
+    .course-tag{font-size:0.62rem;padding:0.15rem 0.5rem;border-radius:100px;border:1px solid var(--border);color:var(--muted)}
+    .course-arrow{position:absolute;top:0.9rem;right:0.9rem;font-size:0.75rem;color:var(--border);transition:color .15s}
+    .course-card:hover .course-arrow{color:var(--muted)}
+    .empty{padding:1.8rem;text-align:center;color:var(--muted);font-size:0.78rem;border:1px dashed var(--border);border-radius:10px}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;padding:1.5rem}
+    .overlay.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:460px;padding:1.6rem;position:relative;animation:mIn .2s ease both}
+    @keyframes mIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .modal-close{position:absolute;top:1rem;right:1rem;background:var(--s2);border:1px solid var(--border);color:var(--muted);border-radius:6px;width:28px;height:28px;font-size:0.85rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s}
+    .modal-close:hover{color:var(--ink)}
+    .modal-cat{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem}
+    .modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;line-height:1.2;letter-spacing:-0.01em;margin-bottom:0.6rem}
+    .modal-desc{font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1.2rem}
+    .modal-links{display:flex;flex-direction:column;gap:0.5rem}
+    .modal-link{display:flex;align-items:center;gap:0.7rem;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:0.7rem 0.9rem;text-decoration:none;color:var(--ink);font-size:0.82rem;transition:border-color .15s}
+    .modal-link:hover{border-color:#3a3a3a}
+    .modal-link-icon{font-size:1rem;flex-shrink:0}
+    .modal-link-label{font-size:0.67rem;color:var(--muted)}
+    .modal-link-name{font-weight:500;font-size:0.82rem}
+    .modal-no-links{font-size:0.78rem;color:var(--muted);font-style:italic}
+    footer{border-top:1px solid var(--border);padding:1.4rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem}
+    footer p{font-size:0.7rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">edu<span>sey</span></a>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow"><span class="pulse"></span>Teknoloji Egitim Platformu</div>
+  <h1 id="heroTitle"></h1>
+  <p class="hero-sub" id="heroSub"></p>
+</div>
+
+<hr class="div" />
+<div class="section">
+  <div class="sec-head">
+    <span class="sec-label">Duyurular</span>
+    <span class="sec-count" id="annCount">0</span>
+  </div>
+  <div class="ann-list" id="annList"></div>
+</div>
+
+<hr class="div" />
+<div class="section">
+  <div class="sec-head">
+    <span class="sec-label">Hizli Erisim</span>
+    <span class="sec-count" id="linkCount">0</span>
+  </div>
+  <div class="link-grid" id="linkList"></div>
+</div>
+
+<hr class="div" />
+<div class="section">
+  <div class="sec-head">
+    <span class="sec-label">Egitimler</span>
+    <span class="sec-count" id="courseCount">0</span>
+  </div>
+  <div class="course-grid" id="courseList"></div>
+</div>
+
+<footer>
+  <a href="index.html" class="logo" style="font-size:1rem;">edu<span>sey</span></a>
+  <p>&copy; 2026 Edusey</p>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeOverlay()">&#10005;</button>
+    <div class="modal-cat" id="mCat"></div>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="modal-links" id="mLinks"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const COLORS=['#e84c1e','#2a9d6e','#4a6bff','#d4a017','#9b59b6'];
+const D=EDUSEY_DATA;
+
+document.getElementById('heroTitle').innerHTML=D.hero.title;
+document.getElementById('heroSub').textContent=D.hero.sub;
+
+document.getElementById('annCount').textContent=D.announcements.length;
+document.getElementById('annList').innerHTML=D.announcements.length
+  ?D.announcements.map((a,i)=>`<div class="ann-item"><span class="ann-dot" style="background:${COLORS[i%5]}"></span><div><div class="ann-text">${a.text}</div><div class="ann-date">${a.date}</div></div></div>`).join('')
+  :'<div class="empty">Henuz duyuru yok.</div>';
+
+document.getElementById('linkCount').textContent=D.links.length;
+document.getElementById('linkList').innerHTML=D.links.length
+  ?D.links.map(l=>`<a href="${l.url}" target="_blank" class="link-item"><span class="link-icon">${l.icon||'🔗'}</span><div><div class="link-name">${l.name}</div><div class="link-host">${l.url.replace(/^https?:\/\//,'').split('/')[0]}</div></div></a>`).join('')
+  :'<div class="empty" style="grid-column:1/-1">Henuz link yok.</div>';
+
+document.getElementById('courseCount').textContent=D.courses.length;
+document.getElementById('courseList').innerHTML=D.courses.length
+  ?D.courses.map((c,i)=>{
+    const tags=[];
+    if(c.url) tags.push('🔗 Baglanti');
+    if(c.video) tags.push('▶ Video');
+    if(c.file) tags.push('📄 Dosya');
+    return `<div class="course-card" onclick="openCourse(${i})">
+      <span class="course-arrow">↗</span>
+      <div class="course-cat" style="color:${COLORS[i%5]}">${c.cat||'Genel'}</div>
+      <div class="course-name">${c.name}</div>
+      ${c.desc?`<div class="course-desc">${c.desc}</div>`:''}
+      ${tags.length?`<div class="course-tags">${tags.map(t=>`<span class="course-tag">${t}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('')
+  :'<div class="empty" style="grid-column:1/-1">Henuz egitim yok.</div>';
+
+function openCourse(i){
+  const c=D.courses[i];
+  document.getElementById('mCat').textContent=c.cat||'Genel';
+  document.getElementById('mCat').style.color=COLORS[i%5];
+  document.getElementById('mTitle').textContent=c.name;
+  const desc=document.getElementById('mDesc');
+  desc.textContent=c.desc||'';
+  desc.style.display=c.desc?'block':'none';
+  const links=[];
+  if(c.url)   links.push({href:c.url,  icon:'🔗',label:'Ana Baglanti',name:c.url.replace(/^https?:\/\//,'').split('/')[0]});
+  if(c.video) links.push({href:c.video,icon:'▶️',label:'Video',       name:c.video.replace(/^https?:\/\//,'').split('/')[0]});
+  if(c.file)  links.push({href:c.file, icon:'📄',label:'Dosya / PDF', name:c.file.split('/').pop()||c.file.replace(/^https?:\/\//,'')});
+  document.getElementById('mLinks').innerHTML=links.length
+    ?links.map(l=>`<a href="${l.href}" target="_blank" class="modal-link"><span class="modal-link-icon">${l.icon}</span><div><div class="modal-link-label">${l.label}</div><div class="modal-link-name">${l.name}</div></div></a>`).join('')
+    :'<div class="modal-no-links">Bu egitim icin henuz baglanti eklenmemis.</div>';
+  document.getElementById('overlay').classList.add('open');
+}
+function closeOverlay(){document.getElementById('overlay').classList.remove('open')}
+function closeModal(e){if(e.target===document.getElementById('overlay'))closeOverlay()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlay()});
+</script>
+</body>
+</html>

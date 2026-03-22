@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Edusey Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0e0e0e;--sur:#161616;--s2:#1c1c1c;--bor:#272727;--ink:#f0ede8;--mut:#6b6760;--acc:#e84c1e;--grn:#2a9d6e;--dan:#c0392b}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;display:flex}
+
+    /* SIDEBAR */
+    .sidebar{width:210px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--bor);min-height:100vh;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+    .sb-logo{padding:1.2rem 1.3rem 1rem;border-bottom:1px solid var(--bor);font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-0.03em;color:var(--ink);text-decoration:none;display:block}
+    .sb-logo span{color:var(--acc)}
+    .sb-tag{padding:0.45rem 1.3rem 0.8rem;font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--mut);border-bottom:1px solid var(--bor)}
+    .sb-nav{padding:0.7rem 0.5rem;flex:1;display:flex;flex-direction:column;gap:1px}
+    .nb{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.8rem;border-radius:7px;font-size:0.8rem;color:var(--mut);background:none;border:none;width:100%;text-align:left;cursor:pointer;transition:background .12s,color .12s}
+    .nb:hover{background:rgba(255,255,255,0.04);color:var(--ink)}
+    .nb.active{background:rgba(232,76,30,0.1);color:var(--ink)}
+    .nb.active .ni{color:var(--acc)}
+    .ni{font-size:0.9rem;width:15px;text-align:center}
+    .sb-foot{padding:0.5rem;border-top:1px solid var(--bor)}
+    .back{display:flex;align-items:center;gap:0.5rem;padding:0.55rem 0.8rem;border-radius:7px;font-size:0.75rem;color:var(--mut);text-decoration:none;transition:color .12s}
+    .back:hover{color:var(--ink)}
+
+    /* MAIN */
+    .main{flex:1;display:flex;flex-direction:column;min-width:0}
+    .topbar{height:52px;padding:0 1.8rem;border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;background:rgba(14,14,14,0.93);backdrop-filter:blur(10px)}
+    .tb-t{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700}
+    .tb-r{display:flex;align-items:center;gap:0.6rem}
+    .gh-status{font-size:0.72rem;padding:0.3rem 0.7rem;border-radius:100px;border:1px solid var(--bor);color:var(--mut)}
+    .gh-status.ok{border-color:#2a9d6e44;color:var(--grn);background:rgba(42,157,110,0.08)}
+    .gh-status.err{border-color:#c0392b44;color:var(--dan);background:rgba(192,57,43,0.08)}
+    .btn-save{display:flex;align-items:center;gap:0.4rem;background:var(--grn);color:#fff;border:none;border-radius:7px;padding:0.45rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:500;cursor:pointer;transition:background .15s;min-width:120px;justify-content:center}
+    .btn-save:hover{background:#238a5e}
+    .btn-save:disabled{opacity:0.5;cursor:not-allowed}
+
+    /* CONTENT */
+    .content{flex:1;padding:1.8rem;max-width:820px}
+    .panel{display:none}
+    .panel.active{display:block}
+    .pt{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:0.3rem}
+    .ps{font-size:0.78rem;color:var(--mut);margin-bottom:1.6rem}
+
+    /* FORM */
+    .fg{margin-bottom:0.85rem}
+    label{display:block;font-size:0.68rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.32rem}
+    input[type=text],input[type=url],input[type=password],textarea{width:100%;background:var(--sur);border:1px solid var(--bor);border-radius:7px;padding:0.55rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.83rem;color:var(--ink);outline:none;transition:border-color .15s}
+    input:focus,textarea:focus{border-color:#404040}
+    textarea{resize:vertical;min-height:65px}
+    .fr2{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
+    .fcard{background:var(--s2);border:1px solid var(--bor);border-radius:9px;padding:1rem 1.1rem;margin-bottom:0.85rem}
+    .fcard-t{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--mut);margin-bottom:0.8rem}
+    .btn-add{background:var(--ink);color:var(--bg);border:none;border-radius:7px;padding:0.6rem 1.3rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:background .15s}
+    .btn-add:hover{background:#ddd}
+    .btn-secondary{background:none;border:1px solid var(--bor);color:var(--mut);border-radius:7px;padding:0.55rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:0.78rem;cursor:pointer;transition:border-color .15s,color .15s}
+    .btn-secondary:hover{border-color:var(--ink);color:var(--ink)}
+
+    /* SETUP PANEL */
+    .setup-card{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+    .setup-card h3{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:0.4rem}
+    .setup-card p{font-size:0.78rem;color:var(--mut);line-height:1.6;margin-bottom:1rem}
+    .steps{display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1.2rem}
+    .step{display:flex;gap:0.8rem;align-items:flex-start}
+    .sn{width:20px;height:20px;border-radius:50%;flex-shrink:0;background:var(--bor);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;margin-top:1px}
+    .st{font-size:0.8rem;color:var(--mut);line-height:1.5}
+    .st strong{color:var(--ink);font-weight:500}
+    .st a{color:var(--acc);text-decoration:none}
+    .st a:hover{text-decoration:underline}
+    .token-row{display:flex;gap:0.6rem;align-items:flex-end}
+    .token-row .fg{flex:1;margin:0}
+    .btn-connect{background:var(--acc);color:#fff;border:none;border-radius:7px;padding:0.55rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s}
+    .btn-connect:hover{background:#c73e15}
+    .connected-box{background:rgba(42,157,110,0.08);border:1px solid rgba(42,157,110,0.25);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .connected-info{font-size:0.82rem}
+    .connected-info strong{color:var(--grn)}
+    .connected-sub{font-size:0.72rem;color:var(--mut);margin-top:0.2rem}
+
+    /* OVERVIEW */
+    .ov-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;margin-bottom:1.5rem}
+    .ov-card{background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:1rem 1.1rem}
+    .ov-n{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;line-height:1}
+    .ov-l{font-size:0.7rem;color:var(--mut);margin-top:0.25rem}
+
+    /* LIST */
+    .lw{margin-top:1.8rem}
+    .ll{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--mut);margin-bottom:0.7rem}
+    .ilist{display:flex;flex-direction:column;gap:0.45rem}
+    .irow{background:var(--sur);border:1px solid var(--bor);border-radius:9px;padding:0.75rem 0.9rem;display:flex;align-items:flex-start;justify-content:space-between;gap:0.8rem}
+    .ib{flex:1;min-width:0}
+    .it{font-size:0.83rem;font-weight:500;line-height:1.35}
+    .is{font-size:0.7rem;color:var(--mut);margin-top:0.15rem}
+    .itags{display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.45rem}
+    .itag{font-size:0.6rem;padding:0.12rem 0.45rem;border-radius:100px;border:1px solid var(--bor);color:var(--mut)}
+    .btn-del{background:none;border:1px solid var(--bor);border-radius:5px;padding:0.25rem 0.6rem;font-size:0.7rem;color:var(--mut);cursor:pointer;transition:border-color .12s,color .12s;flex-shrink:0}
+    .btn-del:hover{border-color:var(--dan);color:var(--dan)}
+    .cdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:0.4rem;vertical-align:middle}
+    .empty-l{padding:1.4rem;text-align:center;color:var(--mut);font-size:0.75rem;border:1px dashed var(--bor);border-radius:8px}
+
+    /* HERO PREVIEW */
+    .prev-box{margin-top:1.4rem;background:var(--s2);border:1px solid var(--bor);border-radius:10px;padding:1.3rem 1.5rem}
+    .prev-l{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--mut);margin-bottom:0.7rem}
+    .prev-h{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;line-height:1.1;letter-spacing:-0.02em}
+    .prev-h em{font-style:normal;color:var(--acc)}
+    .prev-s{font-size:0.82rem;color:var(--mut);margin-top:0.4rem}
+
+    /* SAVING OVERLAY */
+    .saving-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center}
+    .saving-overlay.show{display:flex}
+    .saving-box{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:1.5rem 2rem;text-align:center}
+    .saving-spin{font-size:1.5rem;animation:spin 1s linear infinite;display:block;margin-bottom:0.8rem}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .saving-text{font-size:0.85rem;color:var(--mut)}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sb-logo">edu<span>sey</span></a>
+  <div class="sb-tag">Admin Paneli</div>
+  <nav class="sb-nav">
+    <button class="nb active" onclick="show(this,'overview')"><span class="ni">■</span> Genel Bakis</button>
+    <button class="nb" onclick="show(this,'setup')"><span class="ni">⚙</span> GitHub Ayar</button>
+    <button class="nb" onclick="show(this,'hero')"><span class="ni">✎</span> Baslik</button>
+    <button class="nb" onclick="show(this,'ann')"><span class="ni">📢</span> Duyurular</button>
+    <button class="nb" onclick="show(this,'links')"><span class="ni">🔗</span> Linkler</button>
+    <button class="nb" onclick="show(this,'courses')"><span class="ni">📚</span> Egitimler</button>
+  </nav>
+  <div class="sb-foot">
+    <a href="index.html" class="back">← Ana Sayfaya Don</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <span class="tb-t" id="tbTitle">Genel Bakis</span>
+    <div class="tb-r">
+      <span class="gh-status" id="ghStatus">● GitHub bagli degil</span>
+      <button class="btn-save" id="btnSave" onclick="saveToGitHub()">
+        ↑ GitHub'a Kaydet
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="pt">Genel Bakis</div>
+      <div class="ps">Icerik durumu. Degisiklik yapinca sag ustteki butona bas — GitHub'a otomatik kaydeder.</div>
+      <div class="ov-stats">
+        <div class="ov-card"><div class="ov-n" id="ov-ann">0</div><div class="ov-l">Duyuru</div></div>
+        <div class="ov-card"><div class="ov-n" id="ov-link">0</div><div class="ov-l">Link</div></div>
+        <div class="ov-card"><div class="ov-n" id="ov-course">0</div><div class="ov-l">Egitim</div></div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bor);border-radius:10px;padding:1.1rem 1.3rem">
+        <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:.6rem">Mevcut Baslik</div>
+        <div id="ov-ht" style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;line-height:1.15;letter-spacing:-.01em"></div>
+        <div id="ov-hs" style="font-size:.78rem;color:var(--mut);margin-top:.3rem"></div>
+      </div>
+    </div>
+
+    <!-- GITHUB SETUP -->
+    <div class="panel" id="panel-setup">
+      <div class="pt">GitHub Baglantisi</div>
+      <div class="ps">Bir kez ayarla, sonra her "GitHub'a Kaydet" butonunda site otomatik guncellenir.</div>
+
+      <div id="setupForm">
+        <div class="setup-card">
+          <h3>1. GitHub Personal Access Token</h3>
+          <p>GitHub sana ozel bir token verir. Admin paneli bu token ile senin adina <code>data.js</code> dosyasini gunceller.</p>
+          <div class="steps">
+            <div class="step"><span class="sn">1</span><div class="st"><a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens/new</a> adresine git</div></div>
+            <div class="step"><span class="sn">2</span><div class="st">Note: <strong>Edusey Admin</strong> yaz</div></div>
+            <div class="step"><span class="sn">3</span><div class="st"><strong>repo</strong> iznini sec (sadece bu yeterli)</div></div>
+            <div class="step"><span class="sn">4</span><div class="st">"Generate token" tıkla, cikan kodu kopyala</div></div>
+          </div>
+          <div class="fg"><label>GitHub Token</label><input type="password" id="iToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"/></div>
+        </div>
+
+        <div class="setup-card">
+          <h3>2. Repo Bilgileri</h3>
+          <p>Sitenin yayinlandigi GitHub reposunun bilgileri.</p>
+          <div class="fr2">
+            <div class="fg" style="margin:0"><label>GitHub Kullanici Adi</label><input type="text" id="iOwner" placeholder="kullanici-adin"/></div>
+            <div class="fg" style="margin:0"><label>Repo Adi</label><input type="text" id="iRepo" placeholder="edusey"/></div>
+          </div>
+          <div class="fg" style="margin-top:.8rem"><label>data.js Dosya Yolu (genellikle degistirme)</label><input type="text" id="iPath" value="data.js"/></div>
+        </div>
+
+        <button class="btn-connect" onclick="connectGitHub()">Baglan ve Test Et</button>
+      </div>
+
+      <div id="connectedBox" style="display:none">
+        <div class="connected-box">
+          <div class="connected-info">
+            <strong>✓ GitHub baglantisi aktif</strong>
+            <div class="connected-sub" id="connectedSub"></div>
+          </div>
+          <button class="btn-secondary" onclick="disconnectGitHub()">Baglantıyı Kes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="panel" id="panel-hero">
+      <div class="pt">Baslik &amp; Slogan</div>
+      <div class="ps">&lt;em&gt;kelime&lt;/em&gt; yazarsan turuncu olur. Kaydettikten sonra GitHub'a Kaydet butonuna bas.</div>
+      <div class="fg"><label>Ana Baslik</label><input type="text" id="iHT"/></div>
+      <div class="fg"><label>Aciklama (opsiyonel)</label><textarea id="iHS"></textarea></div>
+      <button class="btn-add" onclick="saveHero()">Kaydet</button>
+      <div class="prev-box">
+        <div class="prev-l">Onizleme</div>
+        <div class="prev-h" id="pH"></div>
+        <div class="prev-s" id="pS"></div>
+      </div>
+    </div>
+
+    <!-- DUYURULAR -->
+    <div class="panel" id="panel-ann">
+      <div class="pt">Duyurular</div>
+      <div class="ps">Ekledikten sonra sag ustteki "GitHub'a Kaydet" butonuna bas.</div>
+      <div class="fg"><label>Duyuru Metni</label><input type="text" id="iAT" placeholder="ornek: Yeni kurs eklendi!"/></div>
+      <button class="btn-add" onclick="addAnn()">Ekle</button>
+      <div class="lw"><div class="ll">Mevcut Duyurular</div><div class="ilist" id="annList"></div></div>
+    </div>
+
+    <!-- LINKLER -->
+    <div class="panel" id="panel-links">
+      <div class="pt">Hizli Erisim Linkleri</div>
+      <div class="ps">Ekledikten sonra sag ustteki "GitHub'a Kaydet" butonuna bas.</div>
+      <div class="fr2">
+        <div class="fg" style="margin:0"><label>Baslik</label><input type="text" id="iLN" placeholder="ornek: Scratch"/></div>
+        <div class="fg" style="margin:0"><label>Ikon (emoji)</label><input type="text" id="iLI" placeholder="🐱" maxlength="4"/></div>
+      </div>
+      <div class="fg" style="margin-top:.7rem"><label>URL</label><input type="url" id="iLU" placeholder="https://"/></div>
+      <button class="btn-add" onclick="addLink()">Ekle</button>
+      <div class="lw"><div class="ll">Mevcut Linkler</div><div class="ilist" id="linkList"></div></div>
+    </div>
+
+    <!-- KURSLAR -->
+    <div class="panel" id="panel-courses">
+      <div class="pt">Egitimler</div>
+      <div class="ps">Ekledikten sonra sag ustteki "GitHub'a Kaydet" butonuna bas.</div>
+      <div class="fr2">
+        <div class="fg" style="margin:0"><label>Egitim Adi</label><input type="text" id="iCN" placeholder="ornek: Python Temelleri"/></div>
+        <div class="fg" style="margin:0"><label>Kategori</label><input type="text" id="iCC" placeholder="K12, AI, Web..."/></div>
+      </div>
+      <div class="fg" style="margin-top:.7rem"><label>Aciklama (opsiyonel)</label><textarea id="iCD" style="min-height:60px" placeholder="Birkas cumle..."></textarea></div>
+      <div class="fcard">
+        <div class="fcard-t">🔗 Baglantılar (Opsiyonel)</div>
+        <div class="fg"><label>Ana Baglanti URL</label><input type="url" id="iCU" placeholder="https://ornek.com/kurs"/></div>
+        <div class="fg"><label>Video Linki</label><input type="url" id="iCV" placeholder="https://youtube.com/watch?v=..."/></div>
+        <div class="fg" style="margin:0"><label>Dosya / PDF Linki</label><input type="url" id="iCF" placeholder="https://drive.google.com/..."/></div>
+      </div>
+      <button class="btn-add" onclick="addCourse()">Ekle</button>
+      <div class="lw"><div class="ll">Mevcut Egitimler</div><div class="ilist" id="courseList"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SAVING OVERLAY -->
+<div class="saving-overlay" id="savingOverlay">
+  <div class="saving-box">
+    <span class="saving-spin">⟳</span>
+    <div class="saving-text" id="savingText">GitHub'a kaydediliyor...</div>
+  </div>
+</div>
+
+<script>
+// ── COLORS ──
+const C=['#e84c1e','#2a9d6e','#4a6bff','#d4a017','#9b59b6'];
+
+// ── STATE — localStorage'dan yukle ──
+function loadState(){
+  const def={
+    hero:{title:"Geleceği <em>kodlamak</em> için doğru adres",sub:"K12 kodlamadan yapay zekaya her şey burada."},
+    announcements:[],links:[],courses:[]
+  };
+  try{ return JSON.parse(localStorage.getItem('edu_state'))||def; }
+  catch(e){ return def; }
+}
+function saveState(){
+  localStorage.setItem('edu_state', JSON.stringify(state));
+}
+let state = loadState();
+
+// ── GITHUB CONFIG ──
+function getGHConfig(){
+  return {
+    token: localStorage.getItem('gh_token')||'',
+    owner: localStorage.getItem('gh_owner')||'',
+    repo:  localStorage.getItem('gh_repo')||'',
+    path:  localStorage.getItem('gh_path')||'data.js'
+  };
+}
+function isGHConnected(){
+  const c=getGHConfig();
+  return !!(c.token && c.owner && c.repo);
+}
+function updateGHStatus(){
+  const el=document.getElementById('ghStatus');
+  const btn=document.getElementById('btnSave');
+  if(isGHConnected()){
+    const c=getGHConfig();
+    el.textContent='● '+c.owner+'/'+c.repo;
+    el.className='gh-status ok';
+    btn.disabled=false;
+  } else {
+    el.textContent='● GitHub bagli degil';
+    el.className='gh-status';
+    btn.disabled=false; // yine de izin ver, hata mesaji verecek
+  }
+}
+
+// ── NAVIGATION ──
+const TITLES={overview:'Genel Bakis',setup:'GitHub Ayar',hero:'Baslik',ann:'Duyurular',links:'Linkler',courses:'Egitimler'};
+function show(btn,id){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('tbTitle').textContent=TITLES[id];
+  const fns={overview:renderOV,setup:loadSetup,hero:loadHero,ann:renderAnn,links:renderLinks,courses:renderCourses};
+  fns[id]();
+}
+
+// ── OVERVIEW ──
+function renderOV(){
+  document.getElementById('ov-ann').textContent=state.announcements.length;
+  document.getElementById('ov-link').textContent=state.links.length;
+  document.getElementById('ov-course').textContent=state.courses.length;
+  document.getElementById('ov-ht').innerHTML=state.hero.title;
+  document.getElementById('ov-hs').textContent=state.hero.sub;
+}
+
+// ── GITHUB SETUP ──
+function loadSetup(){
+  const c=getGHConfig();
+  if(isGHConnected()){
+    document.getElementById('setupForm').style.display='none';
+    document.getElementById('connectedBox').style.display='block';
+    document.getElementById('connectedSub').textContent=c.owner+'/'+c.repo+' · '+c.path;
+  } else {
+    document.getElementById('setupForm').style.display='block';
+    document.getElementById('connectedBox').style.display='none';
+    if(c.owner) document.getElementById('iOwner').value=c.owner;
+    if(c.repo)  document.getElementById('iRepo').value=c.repo;
+    if(c.path)  document.getElementById('iPath').value=c.path;
+  }
+}
+async function connectGitHub(){
+  const token=document.getElementById('iToken').value.trim();
+  const owner=document.getElementById('iOwner').value.trim();
+  const repo =document.getElementById('iRepo').value.trim();
+  const path =document.getElementById('iPath').value.trim()||'data.js';
+  if(!token||!owner||!repo){ flash('Token, kullanici adi ve repo adi zorunlu.','err'); return; }
+
+  flash('Test ediliyor...','info');
+  try{
+    const r=await fetch(`https://api.github.com/repos/${owner}/${repo}`,{
+      headers:{'Authorization':'token '+token,'Accept':'application/vnd.github.v3+json'}
+    });
+    if(!r.ok) throw new Error('Repo bulunamadi veya erisim reddedildi ('+r.status+')');
+    localStorage.setItem('gh_token',token);
+    localStorage.setItem('gh_owner',owner);
+    localStorage.setItem('gh_repo',repo);
+    localStorage.setItem('gh_path',path);
+    updateGHStatus();
+    loadSetup();
+    flash('GitHub baglantisi basarili!','ok');
+  } catch(e){
+    flash('Hata: '+e.message,'err');
+  }
+}
+function disconnectGitHub(){
+  ['gh_token','gh_owner','gh_repo','gh_path'].forEach(k=>localStorage.removeItem(k));
+  updateGHStatus();
+  loadSetup();
+  flash('Baglanti kesildi');
+}
+
+// ── SAVE TO GITHUB ──
+async function saveToGitHub(){
+  if(!isGHConnected()){
+    flash('Once GitHub ayarlarini yap (sol menude "GitHub Ayar")','err');
+    return;
+  }
+  const c=getGHConfig();
+  const content=buildDataJS();
+  const encoded=btoa(unescape(encodeURIComponent(content)));
+
+  showSaving('GitHub\'a kaydediliyor...');
+  try{
+    // Mevcut dosyanin SHA'sini al
+    let sha='';
+    const getR=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${c.path}`,{
+      headers:{'Authorization':'token '+c.token,'Accept':'application/vnd.github.v3+json'}
+    });
+    if(getR.ok){ const d=await getR.json(); sha=d.sha||''; }
+
+    // Dosyayi guncelle
+    const body={message:'Edusey admin: icerik guncellendi',content:encoded};
+    if(sha) body.sha=sha;
+    const putR=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${c.path}`,{
+      method:'PUT',
+      headers:{'Authorization':'token '+c.token,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!putR.ok){
+      const err=await putR.json();
+      throw new Error(err.message||putR.status);
+    }
+    hideSaving();
+    flash('GitHub\'a kaydedildi! Site birkaç dakikada guncellenir.','ok');
+  } catch(e){
+    hideSaving();
+    flash('Hata: '+e.message,'err');
+  }
+}
+
+function buildDataJS(){
+  return 'const EDUSEY_DATA = '+JSON.stringify(state,null,2)+';\n';
+}
+
+function showSaving(msg){
+  document.getElementById('savingText').textContent=msg;
+  document.getElementById('savingOverlay').classList.add('show');
+}
+function hideSaving(){
+  document.getElementById('savingOverlay').classList.remove('show');
+}
+
+// ── HERO ──
+function loadHero(){
+  document.getElementById('iHT').value=state.hero.title;
+  document.getElementById('iHS').value=state.hero.sub;
+  updPrev();
+}
+function updPrev(){
+  document.getElementById('pH').innerHTML=document.getElementById('iHT').value;
+  document.getElementById('pS').textContent=document.getElementById('iHS').value;
+}
+document.getElementById('iHT').addEventListener('input',updPrev);
+document.getElementById('iHS').addEventListener('input',updPrev);
+function saveHero(){
+  state.hero.title=document.getElementById('iHT').value;
+  state.hero.sub=document.getElementById('iHS').value;
+  saveState(); flash('Baslik kaydedildi. GitHub\'a Kaydet\'i unutma!');
+}
+
+// ── DUYURULAR ──
+function addAnn(){
+  const t=document.getElementById('iAT').value.trim();
+  if(!t) return;
+  const d=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  state.announcements.unshift({text:t,date:d});
+  document.getElementById('iAT').value='';
+  saveState(); renderAnn(); flash('Duyuru eklendi. GitHub\'a Kaydet\'i unutma!');
+}
+function delAnn(i){ state.announcements.splice(i,1); saveState(); renderAnn(); }
+function renderAnn(){
+  document.getElementById('annList').innerHTML=state.announcements.length
+    ?state.announcements.map((a,i)=>`<div class="irow"><div class="ib"><div class="it"><span class="cdot" style="background:${C[i%5]}"></span>${a.text}</div><div class="is">${a.date}</div></div><button class="btn-del" onclick="delAnn(${i})">Sil</button></div>`).join('')
+    :'<div class="empty-l">Henuz duyuru yok.</div>';
+}
+
+// ── LINKLER ──
+function addLink(){
+  const n=document.getElementById('iLN').value.trim();
+  const u=document.getElementById('iLU').value.trim();
+  const ic=document.getElementById('iLI').value.trim()||'🔗';
+  if(!n||!u){ flash('Baslik ve URL zorunlu','err'); return; }
+  state.links.push({name:n,url:u,icon:ic});
+  document.getElementById('iLN').value='';
+  document.getElementById('iLU').value='';
+  document.getElementById('iLI').value='';
+  saveState(); renderLinks(); flash('Link eklendi. GitHub\'a Kaydet\'i unutma!');
+}
+function delLink(i){ state.links.splice(i,1); saveState(); renderLinks(); }
+function renderLinks(){
+  document.getElementById('linkList').innerHTML=state.links.length
+    ?state.links.map((l,i)=>`<div class="irow"><div class="ib"><div class="it">${l.icon} ${l.name}</div><div class="is">${l.url}</div></div><button class="btn-del" onclick="delLink(${i})">Sil</button></div>`).join('')
+    :'<div class="empty-l">Henuz link yok.</div>';
+}
+
+// ── KURSLAR ──
+function addCourse(){
+  const n=document.getElementById('iCN').value.trim();
+  if(!n){ flash('Egitim adi zorunlu','err'); return; }
+  state.courses.push({
+    name:n,
+    cat:document.getElementById('iCC').value.trim(),
+    desc:document.getElementById('iCD').value.trim(),
+    url:document.getElementById('iCU').value.trim(),
+    video:document.getElementById('iCV').value.trim(),
+    file:document.getElementById('iCF').value.trim()
+  });
+  ['iCN','iCC','iCD','iCU','iCV','iCF'].forEach(id=>document.getElementById(id).value='');
+  saveState(); renderCourses(); flash('Egitim eklendi. GitHub\'a Kaydet\'i unutma!');
+}
+function delCourse(i){ state.courses.splice(i,1); saveState(); renderCourses(); }
+function renderCourses(){
+  document.getElementById('courseList').innerHTML=state.courses.length
+    ?state.courses.map((c,i)=>{
+        const tags=[];
+        if(c.url)   tags.push('🔗 Baglanti');
+        if(c.video) tags.push('▶ Video');
+        if(c.file)  tags.push('📄 Dosya');
+        return `<div class="irow"><div class="ib">
+          <div class="it"><span class="cdot" style="background:${C[i%5]}"></span>${c.name}${c.cat?' <span style="font-size:.68rem;color:var(--mut)">— '+c.cat+'</span>':''}</div>
+          ${c.desc?`<div class="is">${c.desc}</div>`:''}
+          ${tags.length?`<div class="itags">${tags.map(t=>`<span class="itag">${t}</span>`).join('')}</div>`:''}
+        </div><button class="btn-del" onclick="delCourse(${i})">Sil</button></div>`;
+      }).join('')
+    :'<div class="empty-l">Henuz egitim yok.</div>';
+}
+
+// ── FLASH ──
+function flash(msg,type='ok'){
+  let f=document.getElementById('fl');
+  if(!f){ f=document.createElement('div'); f.id='fl'; f.style.cssText='position:fixed;bottom:1.5rem;right:1.5rem;font-size:.78rem;padding:.6rem 1.1rem;border-radius:8px;z-index:999;transition:opacity .3s;pointer-events:none;max-width:320px;line-height:1.4'; document.body.appendChild(f); }
+  const colors={ok:'background:#2a9d6e;color:#fff',err:'background:#c0392b;color:#fff',info:'background:#3b5bff;color:#fff'};
+  f.style.cssText+=';'+colors[type]||colors.ok;
+  f.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'ℹ ')+msg;
+  f.style.opacity='1';
+  clearTimeout(flash._t);
+  flash._t=setTimeout(()=>f.style.opacity='0', type==='err'?4000:2500);
+}
+
+// ── INIT ──
+updateGHStatus();
+renderOV();
+loadHero();
+renderAnn();
+renderLinks();
+renderCourses();
+</script>
+</body>
+</html>
